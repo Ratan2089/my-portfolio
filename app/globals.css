@@ -4,22 +4,77 @@
    ThemeProvider adds/removes the .dark class on <html>. */
 @variant dark (&:where(.dark, .dark *));
 
+/* ------------------------------------------------------------------
+   Theme tokens: teal ink + saffron.
+   Change these values to re-theme the whole site.
+------------------------------------------------------------------- */
 @layer base {
+  :root {
+    --bg: #edf2f0;
+    --surface: #ffffff;
+    --ink: #0d1817;
+    --muted: #4d6662;
+    --line: #cbd9d5;
+    --accent: #b45f06;      /* saffron */
+    --accent-ink: #ffffff;  /* text placed on saffron */
+    --accent2: #0f766e;     /* teal */
+
+    /* Keep any old references to the previous fonts working */
+    --font-outfit: var(--font-display);
+    --font-inter: var(--font-display);
+  }
+
+  .dark {
+    --bg: #0d1817;
+    --surface: #132321;
+    --ink: #eaf3f0;
+    --muted: #8fa6a1;
+    --line: #23403c;
+    --accent: #ffb23f;
+    --accent-ink: #1a1200;
+    --accent2: #5eead4;
+  }
+
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5rem; /* room for a fixed navbar when jumping to sections */
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-display), system-ui, sans-serif;
     transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   /* Custom Selection styling */
   ::selection {
-    background-color: rgba(59, 130, 246, 0.2);
-    color: #3b82f6;
+    background-color: color-mix(in srgb, var(--accent) 30%, transparent);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 }
+
+/* ------------------------------------------------------------------
+   Theme helper utilities (used by Hero.jsx and About.jsx).
+   Defined with @utility so hover:/dark:/md: variants still work.
+------------------------------------------------------------------- */
+@utility bg-app { background-color: var(--bg); }
+@utility bg-surface { background-color: var(--surface); }
+@utility bg-brand { background-color: var(--accent); }
+@utility bg-brand2 { background-color: var(--accent2); }
+@utility c-ink { color: var(--ink); }
+@utility c-muted { color: var(--muted); }
+@utility c-brand { color: var(--accent); }
+@utility c-brand2 { color: var(--accent2); }
+@utility c-brand-ink { color: var(--accent-ink); }
+@utility bd-line { border-color: var(--line); }
+@utility font-term { font-family: var(--font-mono), ui-monospace, monospace; }
 
 /* Custom Keyframe Animations */
 @keyframes blink {
@@ -32,6 +87,18 @@
   animation: blink 0.8s step-end infinite;
 }
 
+/* Terminal / typing cursor used in Hero */
+.cursor-blink {
+  animation: blink 1s step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-blink,
+  .cursor-blink {
+    animation: none;
+  }
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 10px;
@@ -42,14 +109,14 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(120, 120, 120, 0.2);
+  background: rgba(120, 120, 120, 0.25);
   border-radius: 5px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(120, 120, 120, 0.4);
+  background: color-mix(in srgb, var(--accent) 60%, transparent);
   border: 2px solid transparent;
   background-clip: padding-box;
 }

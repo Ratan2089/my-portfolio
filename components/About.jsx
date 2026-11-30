@@ -1,143 +1,180 @@
 'use client';
 
+import { useState, useRef, useEffect } from "react";
 import { PERSONAL_INFO, STATISTICS, CORE_STRENGTHS, TIMELINE_ABOUT } from "@/lib/data/constants";
-import { motion } from "framer-motion";
-import { CheckCircle2, Calendar } from "lucide-react";
+import { motion, AnimatePresence, MotionConfig, animate, useInView } from "framer-motion";
+import { MapPin } from "lucide-react";
+
+/* Counts a value like "10+" or "99.9%" up from zero when it scrolls into view */
+function CountUp({ value }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-60px" });
+  const [text, setText] = useState(String(value));
+
+  useEffect(() => {
+    if (!inView) return;
+    const m = String(value).match(/^(\D*)(\d+(?:\.\d+)?)(.*)$/);
+    if (!m) return;
+    const [, pre, num, post] = m;
+    const decimals = num.includes(".") ? num.split(".")[1].length : 0;
+    const controls = animate(0, parseFloat(num), {
+      duration: 1.4,
+      ease: "easeOut",
+      onUpdate: (v) => setText(`${pre}${v.toFixed(decimals)}${post}`),
+    });
+    return () => controls.stop();
+  }, [inView, value]);
+
+  return <span ref={ref}>{text}</span>;
+}
+
+const TABS = [
+  { id: "strengths", label: "Core strengths" },
+  { id: "timeline", label: "Timeline" },
+];
 
 export default function About() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
-  };
+  const [tab, setTab] = useState("strengths");
+  const initials = PERSONAL_INFO.name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2);
 
   return (
-    <section
-      id="about"
-      className="relative py-24 bg-white dark:bg-zinc-900 border-y border-zinc-100 dark:border-zinc-800/50 transition-colors duration-300 overflow-hidden"
-    >
-      {/* Background blobs */}
-      <div className="absolute right-0 top-1/3 w-80 h-80 bg-blue-300/10 dark:bg-blue-600/5 rounded-full blur-[90px] pointer-events-none" />
+    <MotionConfig reducedMotion="user">
+      <section
+        id="about"
+        className="bg-app c-ink bd-line border-t py-28 transition-colors duration-300"
+      >
+        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-16">
+          {/* ---------- Left: sticky bio ---------- */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="lg:col-span-5 lg:sticky lg:top-28 self-start space-y-8"
+          >
+            <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.05]">
+              Clean architecture, shipped as fast and dependable web apps.
+            </h2>
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
-        
-        {/* Section Heading */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-base font-semibold tracking-wider text-blue-600 dark:text-blue-400 uppercase">
-            About Me
-          </h2>
-          <p className="mt-2 text-3xl sm:text-4xl font-extrabold text-zinc-900 dark:text-white tracking-tight">
-            Crafting Digital Solutions With Clean Architecture
-          </p>
-          <div className="mt-4 w-12 h-1.5 bg-blue-600 dark:bg-blue-500 rounded-full mx-auto" />
-        </div>
-
-        {/* Content Layout */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start"
-        >
-          {/* Left Column - Graphic/Avatar & Strengths */}
-          <div className="lg:col-span-5 space-y-8">
-            {/* Visual Placeholder */}
-            <div className="relative rounded-3xl overflow-hidden aspect-square max-w-sm mx-auto bg-gradient-to-tr from-blue-600 to-indigo-600 p-1.5 shadow-2xl">
-              <div className="absolute inset-0 bg-gradient-to-tr from-blue-600 to-indigo-600 opacity-40 blur-xl" />
-              <div className="relative w-full h-full bg-zinc-50 dark:bg-zinc-900 rounded-[22px] flex flex-col justify-center items-center p-8 border border-white/10">
-                <div className="w-24 h-24 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 flex items-center justify-center text-white text-3xl font-bold shadow-lg shadow-blue-500/30">
-                  KR
-                </div>
-                <h4 className="mt-4 text-xl font-bold text-zinc-800 dark:text-white">Kumar Ratan</h4>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">Full Stack Developer</p>
-                <div className="mt-6 flex flex-wrap justify-center gap-2">
-                  <span className="px-2.5 py-1 bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 rounded-lg text-xs font-medium">Delhi, IN</span>
-                  <span className="px-2.5 py-1 bg-blue-50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400 rounded-lg text-xs font-semibold">Active Coder</span>
-                </div>
+            <div className="flex items-center gap-4">
+              <div className="bg-brand c-brand-ink flex h-14 w-14 items-center justify-center rounded-full text-lg font-bold">
+                {initials}
+              </div>
+              <div>
+                <p className="font-bold">{PERSONAL_INFO.name}</p>
+                <p className="c-muted text-sm flex items-center gap-1.5">
+                  Full stack developer
+                  <span aria-hidden>/</span>
+                  <MapPin size={13} /> Delhi, IN
+                </p>
               </div>
             </div>
 
-            {/* Core Competencies Tags */}
-            <div className="bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200/50 dark:border-zinc-800/50 p-6 rounded-2xl">
-              <h4 className="text-lg font-bold text-zinc-800 dark:text-white mb-4">Core Strengths</h4>
-              <ul className="space-y-3">
-                {CORE_STRENGTHS.map((strength, idx) => (
-                  <li key={idx} className="flex items-start space-x-3 text-sm">
-                    <CheckCircle2 className="w-5 h-5 text-blue-500 dark:text-blue-400 shrink-0 mt-0.5" />
-                    <div>
-                      <strong className="text-zinc-800 dark:text-zinc-200 block">{strength.title}</strong>
-                      <span className="text-zinc-500 dark:text-zinc-400">{strength.desc}</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Right Column - Stats Grid & Bio Description */}
-          <div className="lg:col-span-7 space-y-8">
-            <div className="space-y-4">
-              <h3 className="text-2xl font-bold text-zinc-800 dark:text-white">Who I Am</h3>
-              <p className="text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                Hi, I&apos;m Kumar Ratan. I specialize in designing and deploying responsive full-stack applications. With a foundation in computer science and strong algorithms background, I focus on constructing high-quality codebase components that perform smoothly across devices.
+            <div className="space-y-4 c-muted text-base leading-relaxed max-w-prose">
+              <p>
+                I design and deploy responsive full-stack applications. With a foundation in computer
+                science and a strong algorithms background, I build codebases that stay readable and
+                perform smoothly on every device.
               </p>
-              <p className="text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                Whether creating interactive UI features in React/Next.js, designing robust REST databases in MongoDB, or optimizing request routing flows in Node/Express — my objective remains driving user engagement through software reliability.
+              <p>
+                Whether it&apos;s interactive UI in React and Next.js, REST APIs backed by MongoDB, or
+                request routing in Node and Express, I aim for software people can rely on.
               </p>
             </div>
+          </motion.div>
 
-            {/* Stats Dashboard Grid */}
-            <div className="grid grid-cols-2 gap-4">
+          {/* ---------- Right: stats + tabs ---------- */}
+          <div className="lg:col-span-7 space-y-12">
+            {/* Stats: hairline grid, counts up on view */}
+            <div className="bd-line grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-[var(--line)]">
               {STATISTICS.map((stat, idx) => (
                 <div
                   key={idx}
-                  className="p-5 rounded-2xl border border-zinc-200/50 dark:border-zinc-800/50 bg-zinc-50/50 dark:bg-zinc-900/40 hover:-translate-y-1 transition-transform duration-300"
+                  className="bg-surface p-6 transition-colors duration-300 hover:bg-[color-mix(in_srgb,var(--accent)_8%,var(--surface))]"
                 >
-                  <div className="text-3xl font-extrabold text-blue-600 dark:text-blue-400">{stat.value}</div>
-                  <div className="text-sm font-bold text-zinc-800 dark:text-zinc-200 mt-1">{stat.label}</div>
-                  <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{stat.detail}</div>
+                  <div className="c-brand text-4xl sm:text-5xl font-extrabold tracking-tight">
+                    <CountUp value={stat.value} />
+                  </div>
+                  <div className="mt-2 font-bold">{stat.label}</div>
+                  <div className="c-muted mt-0.5 text-sm">{stat.detail}</div>
                 </div>
               ))}
             </div>
 
-            {/* Internal Milestones Timeline */}
-            <div className="border-t border-zinc-200/60 dark:border-zinc-800/60 pt-8">
-              <h4 className="text-lg font-bold text-zinc-800 dark:text-white mb-6">Brief Timeline</h4>
-              <div className="relative border-l-2 border-zinc-200 dark:border-zinc-800 ml-3 space-y-8">
-                {TIMELINE_ABOUT.map((milestone, index) => (
-                  <div key={index} className="relative pl-6">
-                    {/* Circle marker */}
-                    <div className="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full border-2 border-blue-500 dark:border-blue-400 bg-white dark:bg-zinc-900" />
-                    
-                    <div className="flex flex-wrap items-center space-x-2 text-xs font-semibold text-blue-600 dark:text-blue-400">
-                      <Calendar size={12} />
-                      <span>{milestone.year}</span>
-                    </div>
-                    <h5 className="text-sm font-bold text-zinc-800 dark:text-white mt-1">
-                      {milestone.event}
-                    </h5>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                      {milestone.desc}
-                    </p>
-                  </div>
+            {/* Tabs */}
+            <div>
+              <div role="tablist" className="bd-line flex gap-8 border-b">
+                {TABS.map((t) => (
+                  <button
+                    key={t.id}
+                    role="tab"
+                    aria-selected={tab === t.id}
+                    onClick={() => setTab(t.id)}
+                    className={`relative pb-3 text-lg font-bold transition-colors ${
+                      tab === t.id ? "c-ink" : "c-muted hover:text-[color:var(--ink)]"
+                    }`}
+                  >
+                    {t.label}
+                    {tab === t.id && (
+                      <motion.span
+                        layoutId="about-tab-underline"
+                        className="bg-brand absolute inset-x-0 -bottom-px h-0.5"
+                      />
+                    )}
+                  </button>
                 ))}
               </div>
+
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={tab}
+                  role="tabpanel"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  {tab === "strengths" ? (
+                    <ul>
+                      {CORE_STRENGTHS.map((s, i) => (
+                        <li
+                          key={i}
+                          className="bd-line group relative grid gap-1 border-b py-5 pl-5 sm:grid-cols-[1fr_1.5fr] sm:gap-8"
+                        >
+                          <span className="bg-brand absolute left-0 top-5 bottom-5 w-0.5 origin-top scale-y-0 transition-transform duration-300 group-hover:scale-y-100" />
+                          <strong className="font-bold transition-colors group-hover:text-[color:var(--accent)]">
+                            {s.title}
+                          </strong>
+                          <span className="c-muted text-sm leading-relaxed">{s.desc}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <ol>
+                      {TIMELINE_ABOUT.map((m, i) => (
+                        <li
+                          key={i}
+                          className="bd-line grid grid-cols-[5rem_1fr] gap-4 border-b py-5 sm:grid-cols-[7rem_1fr]"
+                        >
+                          <span className="c-brand2 font-bold">{m.year}</span>
+                          <div>
+                            <h3 className="font-bold">{m.event}</h3>
+                            <p className="c-muted mt-0.5 text-sm leading-relaxed">{m.desc}</p>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </motion.div>
+              </AnimatePresence>
             </div>
-
           </div>
-
-        </motion.div>
-      </div>
-    </section>
+        </div>
+      </section>
+    </MotionConfig>
   );
 }

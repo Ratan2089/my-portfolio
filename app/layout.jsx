@@ -1,17 +1,19 @@
-import { Outfit, Inter } from "next/font/google";
+import { Bricolage_Grotesque, JetBrains_Mono } from "next/font/google";
 import ThemeProvider from "@/components/ThemeProvider";
 import "./globals.css";
 
-const outfit = Outfit({
+// Headings and body text
+const display = Bricolage_Grotesque({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-outfit",
+  variable: "--font-display",
 });
 
-const inter = Inter({
+// Terminal and code-style text
+const mono = JetBrains_Mono({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-inter",
+  variable: "--font-mono",
 });
 
 export const metadata = {
@@ -55,8 +57,12 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
-      <body className={`${outfit.variable} ${inter.variable} font-sans min-h-screen bg-white dark:bg-zinc-950 text-zinc-800 dark:text-zinc-150 antialiased overflow-x-hidden`}>
+    <html
+      lang="en"
+      className={`scroll-smooth ${display.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="min-h-screen bg-app c-ink antialiased overflow-x-hidden">
         <ThemeProvider>
           {children}
         </ThemeProvider>

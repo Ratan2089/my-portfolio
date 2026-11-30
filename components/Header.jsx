@@ -4,9 +4,15 @@ import { useState, useEffect } from "react";
 import { useTheme } from "./ThemeProvider";
 import useScrollPosition from "@/hooks/useScrollPosition";
 import useIntersectionObserver from "@/hooks/useIntersectionObserver";
-import { NAV_LINKS } from "@/lib/data/constants";
+import { NAV_LINKS, PERSONAL_INFO } from "@/lib/data/constants";
 import { Sun, Moon, Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import {
+  motion,
+  AnimatePresence,
+  MotionConfig,
+  useScroll,
+  useSpring,
+} from "framer-motion";
 
 export default function Header() {
   const { theme, toggleTheme } = useTheme();
@@ -19,12 +25,20 @@ export default function Header() {
     return () => clearTimeout(timer);
   }, []);
 
-  // Hook to track current active section ID
+  // Reading progress bar along the very top of the page
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.3 });
+
   const activeSection = useIntersectionObserver(
-    NAV_LINKS.map(link => link.hash.replace("#", ""))
+    NAV_LINKS.map((link) => link.hash.replace("#", ""))
   );
 
   const isScrolled = scrollPosition > 20;
+  const initials = PERSONAL_INFO.name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2);
 
   const handleLinkClick = (e, hash) => {
     e.preventDefault();
@@ -32,118 +46,150 @@ export default function Header() {
     const target = document.querySelector(hash);
     if (target) {
       target.scrollIntoView({ behavior: "smooth" });
-      // Update hash in URL
       window.history.pushState(null, "", hash);
     }
   };
 
+  const isActiveLink = (hash) => {
+    const name = hash.replace("#", "");
+    return activeSection === name || (activeSection === "" && name === "home");
+  };
+
   return (
-    <motion.header
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? "py-3 bg-white/70 dark:bg-zinc-950/70 backdrop-blur-md shadow-md border-b border-zinc-200/50 dark:border-zinc-800/50"
-          : "py-5 bg-transparent"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-        {/* Logo */}
-        <a
-          href="#home"
-          onClick={(e) => handleLinkClick(e, "#home")}
-          className="text-2xl font-bold tracking-tighter bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent cursor-pointer"
+    <MotionConfig reducedMotion="user">
+      <motion.div
+        aria-hidden
+        style={{ scaleX: progress }}
+        className="bg-brand fixed left-0 right-0 top-0 z-[60] h-0.5 origin-left"
+      />
+
+      <motion.header
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6"
+      >
+        {/* Bar: full-width at the top, shrinks into a floating pill on scroll */}
+        <div
+          className={`mx-auto flex items-center justify-between border transition-all duration-300 ${
+            isScrolled
+              ? "max-w-4xl rounded-full px-5 py-2.5 shadow-lg shadow-black/10 backdrop-blur-md bd-line bg-[color-mix(in_srgb,var(--bg)_82%,transparent)]"
+              : "max-w-7xl rounded-full border-transparent px-3 py-3"
+          }`}
         >
-          KR
-        </a>
+          {/* Logo */}
+          <a
+            href="#home"
+            onClick={(e) => handleLinkClick(e, "#home")}
+            className="c-ink group flex items-center gap-2 text-xl font-extrabold tracking-tight"
+            aria-label="Back to top"
+          >
+            {initials}
+            <span className="bg-brand h-2 w-2 rounded-full transition-transform duration-300 group-hover:scale-150" />
+          </a>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center space-x-1">
-          {NAV_LINKS.map((link) => {
-            const sectionName = link.hash.replace("#", "");
-            const isActive = activeSection === sectionName || (activeSection === "" && sectionName === "home");
-            
-            return (
-              <a
-                key={link.hash}
-                href={link.hash}
-                onClick={(e) => handleLinkClick(e, link.hash)}
-                className={`relative px-4 py-2 text-sm font-medium transition-colors duration-200 rounded-full hover:text-blue-600 dark:hover:text-blue-400 ${
-                  isActive
-                    ? "text-blue-600 dark:text-blue-400"
-                    : "text-zinc-600 dark:text-zinc-400"
-                }`}
-              >
-                {link.label}
-                {isActive && (
+          {/* Desktop navigation */}
+          <nav className="hidden items-center gap-1 md:flex">
+            {NAV_LINKS.map((link) => {
+              const active = isActiveLink(link.hash);
+              return (
+                <a
+                  key={link.hash}
+                  href={link.hash}
+                  onClick={(e) => handleLinkClick(e, link.hash)}
+                  className={`relative rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                    active ? "c-ink" : "c-muted hover:text-[color:var(--ink)]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      className="absolute inset-0 rounded-full bg-[color-mix(in_srgb,var(--accent)_16%,transparent)]"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                  <span className="relative">{link.label}</span>
+                </a>
+              );
+            })}
+          </nav>
+
+          {/* Actions */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="bd-line c-muted flex h-10 w-10 items-center justify-center rounded-full border transition-colors hover:border-[color:var(--accent)] hover:text-[color:var(--accent)]"
+              aria-label="Toggle theme"
+            >
+              {mounted ? (
+                <AnimatePresence mode="wait" initial={false}>
                   <motion.span
-                    layoutId="activeNavBackground"
-                    className="absolute inset-0 bg-blue-50/50 dark:bg-blue-950/30 rounded-full -z-10 border border-blue-100/50 dark:border-blue-900/30"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
-                )}
-              </a>
-            );
-          })}
-        </nav>
-
-        {/* Action Buttons */}
-        <div className="flex items-center space-x-3">
-          {/* Theme Toggle */}
-          <button
-            onClick={toggleTheme}
-            className="p-2.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white/50 dark:bg-zinc-900/50 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors duration-200 text-zinc-600 dark:text-zinc-400"
-            aria-label="Toggle theme"
-          >
-            {mounted ? (theme === "dark" ? <Sun size={18} /> : <Moon size={18} />) : <div className="w-[18px] h-[18px]" />}
-          </button>
-
-          {/* Mobile Hamburguer */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white/50 dark:bg-zinc-900/50 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors duration-200 text-zinc-600 dark:text-zinc-400"
-            aria-label="Toggle Mobile Menu"
-          >
-            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Drawer Menu */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-            className="md:hidden border-t border-zinc-200/50 dark:border-zinc-800/50 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md overflow-hidden"
-          >
-            <div className="px-6 py-4 flex flex-col space-y-2">
-              {NAV_LINKS.map((link) => {
-                const sectionName = link.hash.replace("#", "");
-                const isActive = activeSection === sectionName || (activeSection === "" && sectionName === "home");
-
-                return (
-                  <a
-                    key={link.hash}
-                    href={link.hash}
-                    onClick={(e) => handleLinkClick(e, link.hash)}
-                    className={`px-4 py-3 rounded-xl text-base font-medium transition-colors ${
-                      isActive
-                        ? "bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-l-4 border-blue-600 dark:border-blue-400"
-                        : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-900"
-                    }`}
+                    key={theme}
+                    initial={{ rotate: -90, opacity: 0, scale: 0.6 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={{ rotate: 90, opacity: 0, scale: 0.6 }}
+                    transition={{ duration: 0.2 }}
+                    className="flex"
                   >
-                    {link.label}
-                  </a>
-                );
-              })}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.header>
+                    {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+                  </motion.span>
+                </AnimatePresence>
+              ) : (
+                <span className="h-[18px] w-[18px]" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((o) => !o)}
+              className="bd-line c-muted flex h-10 w-10 items-center justify-center rounded-full border transition-colors hover:border-[color:var(--accent)] hover:text-[color:var(--accent)] md:hidden"
+              aria-label="Toggle mobile menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile menu */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+              className="bd-line bg-app mx-auto mt-2 max-w-4xl overflow-hidden rounded-3xl border p-3 shadow-xl shadow-black/10 md:hidden"
+            >
+              <ul>
+                {NAV_LINKS.map((link, i) => {
+                  const active = isActiveLink(link.hash);
+                  return (
+                    <motion.li
+                      key={link.hash}
+                      initial={{ opacity: 0, x: -12 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.04 }}
+                    >
+                      <a
+                        href={link.hash}
+                        onClick={(e) => handleLinkClick(e, link.hash)}
+                        className={`flex items-center justify-between rounded-2xl px-4 py-3.5 text-xl font-bold transition-colors ${
+                          active ? "c-brand" : "c-ink hover:bg-[color:var(--surface)]"
+                        }`}
+                      >
+                        {link.label}
+                        {active && <span className="bg-brand h-2 w-2 rounded-full" />}
+                      </a>
+                    </motion.li>
+                  );
+                })}
+              </ul>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.header>
+    </MotionConfig>
   );
 }

@@ -2,101 +2,111 @@
 
 import { PERSONAL_INFO, SOCIAL_LINKS, NAV_LINKS } from "@/lib/data/constants";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
-import { Mail, ArrowUp } from "lucide-react";
-import { motion } from "framer-motion";
+import { Mail, ArrowUp, ArrowUpRight } from "lucide-react";
+import { motion, MotionConfig } from "framer-motion";
 
 export default function Footer() {
   const handleScrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleLinkClick = (e, hash) => {
     e.preventDefault();
     const target = document.querySelector(hash);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth" });
-    }
+    if (target) target.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <footer className="relative bg-white dark:bg-zinc-950 border-t border-zinc-200/50 dark:border-zinc-800/50 transition-colors duration-300 py-12 overflow-hidden">
-      {/* Background radial glow */}
-      <div className="absolute left-1/2 bottom-0 w-96 h-96 bg-blue-500/5 rounded-full blur-[100px] -translate-x-1/2 translate-y-1/2 pointer-events-none" />
+    <MotionConfig reducedMotion="user">
+      <footer className="bg-app c-ink bd-line relative overflow-hidden border-t pt-20 transition-colors duration-300">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid gap-12 md:grid-cols-2">
+            {/* Call to action */}
+            <div>
+              <a
+                href="#contact"
+                onClick={(e) => handleLinkClick(e, "#contact")}
+                className="group inline-flex items-start gap-3 text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.05]"
+              >
+                <span className="transition-colors group-hover:text-[color:var(--accent)]">
+                  Have an idea?
+                  <br />
+                  Say hello.
+                </span>
+                <ArrowUpRight
+                  className="c-brand mt-1 h-8 w-8 shrink-0 transition-transform duration-300 group-hover:translate-x-1.5 group-hover:-translate-y-1.5 sm:h-12 sm:w-12"
+                  aria-hidden
+                />
+              </a>
+            </div>
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10 flex flex-col items-center">
-        
-        {/* Branding & Logo */}
-        <a
-          href="#home"
-          onClick={(e) => handleLinkClick(e, "#home")}
-          className="text-2xl font-bold tracking-tighter bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent mb-6 hover:scale-105 transition-transform"
-        >
-          KR
-        </a>
+            {/* Links */}
+            <div className="flex flex-col gap-8 md:items-end">
+              <nav className="flex flex-wrap gap-x-6 gap-y-3 md:justify-end">
+                {NAV_LINKS.map((link) => (
+                  <a
+                    key={link.hash}
+                    href={link.hash}
+                    onClick={(e) => handleLinkClick(e, link.hash)}
+                    className="c-muted group relative text-sm font-semibold transition-colors hover:text-[color:var(--ink)]"
+                  >
+                    {link.label}
+                    <span className="bg-brand absolute inset-x-0 -bottom-1 h-0.5 origin-left scale-x-0 transition-transform duration-300 group-hover:scale-x-100" />
+                  </a>
+                ))}
+              </nav>
 
-        {/* Footer Navigation Links */}
-        <nav className="flex flex-wrap justify-center gap-x-6 gap-y-3 mb-8">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.hash}
-              href={link.hash}
-              onClick={(e) => handleLinkClick(e, link.hash)}
-              className="text-sm font-semibold text-zinc-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
+              <div className="flex items-center gap-3">
+                {[
+                  { href: SOCIAL_LINKS.github, label: "GitHub", Icon: FaGithub, external: true },
+                  { href: SOCIAL_LINKS.linkedin, label: "LinkedIn", Icon: FaLinkedin, external: true },
+                  { href: SOCIAL_LINKS.email, label: "Email", Icon: Mail, external: false },
+                ].map(({ href, label, Icon, external }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    aria-label={label}
+                    className="bd-line c-muted rounded-full border p-3 transition hover:-translate-y-0.5 hover:border-[color:var(--accent)] hover:text-[color:var(--accent)]"
+                  >
+                    <Icon size={18} />
+                  </a>
+                ))}
 
-        {/* Social Icons */}
-        <div className="flex items-center space-x-4 mb-8">
-          <a
-            href={SOCIAL_LINKS.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2.5 rounded-full border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-200"
-            aria-label="GitHub"
-          >
-            <FaGithub size={16} />
-          </a>
-          <a
-            href={SOCIAL_LINKS.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-2.5 rounded-full border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-200"
-            aria-label="LinkedIn"
-          >
-            <FaLinkedin size={16} />
-          </a>
-          <a
-            href={SOCIAL_LINKS.email}
-            className="p-2.5 rounded-full border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors duration-200"
-            aria-label="Email"
-          >
-            <Mail size={16} />
-          </a>
+                <motion.button
+                  type="button"
+                  whileHover={{ y: -3 }}
+                  whileTap={{ scale: 0.94 }}
+                  onClick={handleScrollToTop}
+                  aria-label="Scroll to top"
+                  className="bg-brand c-brand-ink ml-2 rounded-full p-3 shadow-lg shadow-black/10"
+                >
+                  <ArrowUp size={18} />
+                </motion.button>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Scroll To Top Button */}
-        <motion.button
-          whileHover={{ y: -3 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={handleScrollToTop}
-          className="mb-8 p-3 rounded-full bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30 transition-all cursor-pointer"
-          aria-label="Scroll to top"
+        {/* Oversized name: fills with the accent color on hover */}
+        <div
+          aria-hidden
+          className="mt-16 select-none overflow-hidden px-4 text-center"
         >
-          <ArrowUp size={18} />
-        </motion.button>
+          <p
+            className="whitespace-nowrap font-extrabold leading-[0.85] tracking-tighter text-[13vw] transition-colors duration-500 text-[color:color-mix(in_srgb,var(--line)_70%,transparent)] hover:text-[color:var(--accent)]"
+            style={{ marginBottom: "-0.12em" }}
+          >
+            {PERSONAL_INFO.name}
+          </p>
+        </div>
 
-        {/* Copyright */}
-        <p className="text-xs text-zinc-400 dark:text-zinc-500 text-center">
-          &copy; {new Date().getFullYear()} {PERSONAL_INFO.name}. All rights reserved. Built with Next.js & Tailwind CSS.
-        </p>
-
-      </div>
-    </footer>
+        <div className="bd-line border-t">
+          <p className="c-muted max-w-7xl mx-auto px-6 py-5 text-xs">
+            &copy; {new Date().getFullYear()} {PERSONAL_INFO.name}. Built with Next.js and Tailwind CSS.
+          </p>
+        </div>
+      </footer>
+    </MotionConfig>
   );
 }
